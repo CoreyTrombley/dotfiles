@@ -1,0 +1,4 @@
+[user]
+	signingkey = 1E525C0DEF40B252
+[commit]
+	gpgsign = true
