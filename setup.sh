@@ -86,17 +86,37 @@ fi
 # ========================================================================
 section "Installing Git"
 
-if command_exists git; then
+# Check if git is installed via Homebrew
+if brew list git &>/dev/null; then
   CURRENT_GIT_VERSION=$(git --version | awk '{print $3}')
-  echo -e "${GREEN}✓ Git is already installed (version $CURRENT_GIT_VERSION)${NC}"
+  echo -e "${GREEN}✓ Git is already installed via Homebrew (version $CURRENT_GIT_VERSION)${NC}"
   
-  # Check if we need to update Git
-  echo -e "${YELLOW}Checking for Git updates...${NC}"
+  # Update Git to the latest version
+  echo -e "${YELLOW}Updating Git to the latest version...${NC}"
   brew upgrade git
 else
-  echo -e "${YELLOW}Installing Git...${NC}"
+  # Git might be installed but not via Homebrew
+  if command_exists git; then
+    SYSTEM_GIT_VERSION=$(git --version | awk '{print $3}')
+    echo -e "${YELLOW}System Git detected (version $SYSTEM_GIT_VERSION)${NC}"
+    echo -e "${YELLOW}Installing Git via Homebrew to get the latest version...${NC}"
+  else
+    echo -e "${YELLOW}Installing Git via Homebrew...${NC}"
+  fi
+  
+  # Install Git via Homebrew
   brew install git
-  echo -e "${GREEN}✓ Git installed successfully${NC}"
+  
+  # Ensure Homebrew Git takes precedence in PATH
+  echo -e "${YELLOW}Ensuring Homebrew Git is used instead of system Git...${NC}"
+  if [[ "$(which git)" != *"brew"* ]]; then
+    echo -e "${YELLOW}You may need to restart your terminal or add Homebrew to your PATH${NC}"
+    echo -e "${YELLOW}Recommended: Add 'export PATH=\"/opt/homebrew/bin:/usr/local/bin:\$PATH\"' to your shell config${NC}"
+  fi
+  
+  # Get the new Git version
+  HOMEBREW_GIT_VERSION=$(/opt/homebrew/bin/git --version 2>/dev/null || /usr/local/bin/git --version 2>/dev/null | awk '{print $3}')
+  echo -e "${GREEN}✓ Git installed successfully via Homebrew (version $HOMEBREW_GIT_VERSION)${NC}"
 fi
 
 # ========================================================================
@@ -300,7 +320,7 @@ else
   echo -e "${YELLOW}Installing github-keys script...${NC}"
   
   # Create the github-keys script
-  cat > "$SCRIPTS_DIR/github-keys" << 'EOF'
+  cat > "$SCRIPTS_DIR/github-keys" << 'ENDOFSCRIPT'
 #!/bin/zsh
 
 # SSH and GPG Key Management Script
@@ -533,7 +553,7 @@ echo -e "\n${YELLOW}Your GPG public key (ID: $GPG_KEY_ID):${NC}"
 echo "$GPG_PUB_KEY"
 
 echo -e "\n${GREEN}You're all set! Your keys are ready to be added to GitHub.${NC}"
-EOF
+ENDOFSCRIPT
   
   # Make the script executable
   chmod +x "$SCRIPTS_DIR/github-keys"

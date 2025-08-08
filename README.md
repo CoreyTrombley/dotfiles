@@ -36,13 +36,14 @@ The main setup script installs and configures:
 
 To set up a new machine, run:
 
+### Option 1: One-line install (automatically downloads and runs setup)
 ```bash
-# Clone this repository
-git clone https://github.com/yourusername/dotfiles.git ~/dotfiles
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/CoreyTrombley/dotfiles/master/setup.sh)"
+```
 
-# Run the setup script
-cd ~/dotfiles
-./setup.sh
+### Option 2: Clone and review before running
+```bash
+git clone https://github.com/CoreyTrombley/dotfiles.git ~/.dotfiles && cd ~/.dotfiles && ./setup.sh
 ```
 
 ## Individual Tools
